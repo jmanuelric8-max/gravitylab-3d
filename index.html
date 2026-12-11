@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GravityLab 3D — N-Body Orbital Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="webgl-canvas" aria-label="Simulación espacial 3D"></canvas>
+
+  <!-- HUD Superior -->
+  <header class="hud-top">
+    <div class="hud-brand">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <div>
+        <h1>GRAVITYLAB 3D</h1>
+        <p>Simulador N-Body · Velocity Verlet + HDR Bloom</p>
+      </div>
+    </div>
+
+    <div class="hud-telemetry">
+      <div class="metric">
+        <span>Cuerpos</span>
+        <strong id="stat-bodies">0</strong>
+      </div>
+      <div class="metric">
+        <span>Colisiones</span>
+        <strong id="stat-collisions">0</strong>
+      </div>
+      <div class="metric">
+        <span>Tiempo Sim</span>
+        <strong id="stat-sim-time">0.0s</strong>
+      </div>
+      <div class="metric">
+        <span>FPS</span>
+        <strong id="stat-fps">60</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- Píldora flotante de lanzamiento -->
+  <div id="launch-banner" class="launch-banner hidden" aria-live="polite">
+    Modo Lanzar activo: haz clic en el plano espacial y arrastra la flecha para disparar
+  </div>
+
+  <!-- Inspector de Astro / Cámara de Seguimiento -->
+  <aside id="inspector-card" class="inspector-card hidden" aria-live="polite">
+    <div class="inspector-head">
+      <div>
+        <span id="insp-type" class="insp-tag">PLANETA</span>
+        <h2 id="insp-name">Tierra</h2>
+      </div>
+      <button id="btn-unfollow" class="insp-close" type="button" title="Soltar cámara">&times;</button>
+    </div>
+
+    <div class="insp-grid">
+      <div class="insp-stat">
+        <span>Masa</span>
+        <strong id="insp-mass">0</strong>
+      </div>
+      <div class="insp-stat">
+        <span>Radio</span>
+        <strong id="insp-radius">0</strong>
+      </div>
+      <div class="insp-stat">
+        <span>Velocidad</span>
+        <strong id="insp-speed">0 u/s</strong>
+      </div>
+      <div class="insp-stat">
+        <span>Distancia</span>
+        <strong id="insp-dist">0 u</strong>
+      </div>
+    </div>
+
+    <div class="insp-actions">
+      <button id="btn-delete-body" class="hud-btn danger" type="button">Eliminar astro</button>
+    </div>
+  </aside>
+
+  <!-- HUD Inferior de control -->
+  <section class="hud-dock" aria-label="Controles de simulación">
+    <div class="dock-group">
+      <label for="preset-select">Escenario</label>
+      <select id="preset-select" class="hud-select">
+        <option value="solar">Sistema Solar Interior</option>
+        <option value="binary">Estrellas Binarias</option>
+        <option value="cluster">Disco de Planetesimales</option>
+      </select>
+    </div>
+
+    <div class="dock-group">
+      <button id="btn-play-pause" class="hud-btn primary" type="button">Pausar</button>
+      <button id="btn-reset" class="hud-btn" type="button">Reiniciar</button>
+      <button id="btn-trails" class="hud-btn active" type="button">Estelas: ON</button>
+      <button id="btn-bloom" class="hud-btn active" type="button">Brillo HDR: ON</button>
+    </div>
+
+    <div class="dock-group">
+      <button id="btn-launch-mode" class="hud-btn" type="button" aria-pressed="false">
+        Modo Lanzar: OFF
+      </button>
+      <label class="sr-only" for="spawn-type">Tipo de cuerpo a lanzar</label>
+      <select id="spawn-type" class="hud-select" title="Cuerpo a lanzar">
+        <option value="asteroid">Asteroide (Masa 0.5)</option>
+        <option value="planet" selected>Planeta (Masa 4)</option>
+        <option value="star">Estrella Enana (Masa 650)</option>
+      </select>
+    </div>
+
+    <div class="dock-group speed-group">
+      <label for="speed-range">Velocidad <strong id="speed-label">1.0x</strong></label>
+      <input id="speed-range" type="range" min="0.1" max="4" step="0.1" value="1" />
+    </div>
+
+    <span class="dock-hint">Clic en cualquier planeta para seguirlo · Arrastra para rotar · Rueda para zoom</span>
+  </section>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
